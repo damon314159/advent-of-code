@@ -12,6 +12,7 @@ library
       , TupleSections
       , DeriveGeneric
       , NumericUnderscores
+      , ImportQualifiedPost
       , NamedFieldPuns
     hs-source-dirs:   lib
     exposed-modules:  Advent.Utils
@@ -30,6 +31,7 @@ common deps
       , TupleSections
       , DeriveGeneric
       , NumericUnderscores
+      , ImportQualifiedPost
       , NamedFieldPuns
     build-depends:
         base >=4.7 && <5
