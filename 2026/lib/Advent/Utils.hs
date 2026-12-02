@@ -19,13 +19,13 @@ runDay parser solve1 solve2 = do
   progName <- getProgName
   let isTest = "-t" `elem` rest || "--test" `elem` rest
   let filepath = progName ++ if isTest then "/example.txt" else "/data.txt"
+  let message = (if isTest then "example solution" else "solution") ++ " to part " ++ part ++ " is: "
   input <- parser <$> readFile filepath
+  putStrLn message
   if read @Int part == 1
     then do
-      putStrLn "solution to problem 1 is:"
       print $ solve1 input
     else do
-      putStrLn "solution to problem 2 is:"
       print $ solve2 input
 
 -- | Returns a list of all proper factors of n
