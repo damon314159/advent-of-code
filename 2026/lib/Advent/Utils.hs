@@ -6,6 +6,8 @@ module Advent.Utils
     parseGrid,
     lookupGrid,
     lookupGridAxiswise,
+    getGridHeight,
+    getGridWidth,
   )
 where
 
@@ -57,3 +59,9 @@ lookupGrid = Map.lookup
 
 lookupGridAxiswise :: Int -> Int -> Grid a -> Maybe a
 lookupGridAxiswise row col = Map.lookup (row, col)
+
+getGridWidth :: Grid a -> Int
+getGridWidth = snd . fst . Map.findMax
+
+getGridHeight :: Grid a -> Int
+getGridHeight = fst . fst . Map.findMax
