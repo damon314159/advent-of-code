@@ -14,42 +14,67 @@ type Solution = Int
 parser :: String -> Input
 parser = parseGrid parseLand
 
-solve1 :: Input -> Solution
-solve1 grid = sum . map snd . Map.toList . Map.mapWithKey scanCell $ grid
+type ScanCell = (Int, Int) -> Land -> Int
+
+-- Look at each cell of the grid one by one, count the squares that start there, then sum it all
+countSquares :: ScanCell -> Grid Land -> Int
+countSquares scanCell = sum . map snd . Map.toList . Map.mapWithKey scanCell
+
+-- Take in the top left of a square, and the vector to its top right corner, return the other 3 coords
+getOther3Corners :: (Int, Int) -> (Int, Int) -> [(Int, Int)]
+getOther3Corners firstCorner nextVertexOffset =
+  [ (row + rowOffset, col + colOffset),
+    (row + colOffset, col - rowOffset),
+    (row + rowOffset + colOffset, col + colOffset - rowOffset)
+  ]
   where
-    scanCell :: (Int, Int) -> Land -> Int
+    (row, col) = firstCorner
+    (rowOffset, colOffset) = nextVertexOffset
+
+countTrues :: [Bool] -> Int
+countTrues = length . filter id
+
+--
+-- Both parts 1 and 2 follow the same pattern.
+-- Define how to count all the squares that start at a particular cell
+-- For part 1 all the squares are grid aligned with a max size equal to the width of the input
+-- For part 2 all squares can have a side that is any vector from (0, 1) up to (height, width)
+-- Generate a list containing all possible squares, then calc the coords for their corners
+-- If those corners all exist and are all trees, then return True for that square
+-- Then count up how many squares existed for that cell
+-- Then do that across all cells in the grid, and add them up
+--
+
+solve1 :: Input -> Solution
+solve1 grid = countSquares scanCell grid
+  where
+    width = getGridWidth grid
     scanCell _ Ground = 0
-    scanCell (row, col) Tree =
-      sum
+    scanCell coords Tree =
+      countTrues
         . map
-          ( \size ->
-              if all
+          ( \squareSize ->
+              all
                 ((== Just Tree) . (`lookupGrid` grid))
-                [(row, col + size), (row + size, col), (row + size, col + size)]
-                then 1
-                else 0
+                $ getOther3Corners coords (0, squareSize)
           )
         $ [1 .. width]
-    width = getGridWidth grid
 
 solve2 :: Input -> Solution
-solve2 grid = sum . map snd . Map.toList . Map.mapWithKey scanCell $ grid
+solve2 grid = countSquares scanCell grid
   where
-    scanCell :: (Int, Int) -> Land -> Int
-    scanCell _ Ground = 0
-    scanCell (row, col) Tree =
-      sum
-        . map
-          ( \(rowOffset, colOffset) ->
-              if all
-                ((== Just Tree) . (`lookupGrid` grid))
-                [(row + rowOffset, col + colOffset), (row + colOffset, col - rowOffset), (row + rowOffset + colOffset, col + colOffset - rowOffset)]
-                then 1
-                else 0
-          )
-        $ [(rowOffset, colOffset) | rowOffset <- [1 .. height], colOffset <- [0 .. width]]
     width = getGridWidth grid
     height = getGridHeight grid
+    scanCell _ Ground = 0
+    scanCell coords Tree =
+      countTrues
+        . map
+          ( \offset ->
+              all
+                ((== Just Tree) . (`lookupGrid` grid))
+                $ getOther3Corners coords offset
+          )
+        $ [(rowOffset, colOffset) | rowOffset <- [0 .. height], colOffset <- [1 .. width]]
 
 main :: IO ()
 main = runDay parser solve1 solve2

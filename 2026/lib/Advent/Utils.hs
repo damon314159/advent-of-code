@@ -51,8 +51,8 @@ type Grid a = Map.Map (Int, Int) a
 parseGrid :: (Char -> a) -> String -> Grid a
 parseGrid parseChar = Map.fromList . concatMap parseLine . zip [0 ..] . lines
   where
-    parseLine (row, line) = zipWith zipper [0 ..] (map (row,) line)
-    zipper col (row, char) = ((row, col), parseChar char)
+    parseLine (row, line) = zipWith (zipper row) [0 ..] line
+    zipper row col char = ((row, col), parseChar char)
 
 lookupGrid :: (Int, Int) -> Grid a -> Maybe a
 lookupGrid = Map.lookup
